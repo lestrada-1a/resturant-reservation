@@ -60,7 +60,7 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       if (selected < today) {
-        showError('date', 'Please select a date in the future.');
+        showError('date', 'Please select today or a future date.');
         isValid = false;
       } else {
         clearError('date');
