@@ -107,7 +107,6 @@
       label .required-mark {
         color: var(--error-red);
         margin-left: 0.15rem;
-        aria-hidden: "true";
       }
 
       input[type="number"],
@@ -294,7 +293,7 @@
                 aria-describedby="date-error"
               />
               <span id="date-error" class="field-error" role="alert">
-                Please select a future date.
+                Please select today or a future date.
               </span>
             </div>
 
@@ -457,8 +456,11 @@
         form.addEventListener("submit", function (e) {
           e.preventDefault();
 
-          var ok =
-            validateGuests() & validateDate() & validateTime() & validateDuration();
+          var guestsOk = validateGuests();
+          var dateOk = validateDate();
+          var timeOk = validateTime();
+          var durationOk = validateDuration();
+          var ok = guestsOk && dateOk && timeOk && durationOk;
 
           /* Clear previous form-level alert */
           formAlert.textContent = "";
