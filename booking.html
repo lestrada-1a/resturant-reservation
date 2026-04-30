@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Table Reservation – Restaurant</title>
+    <style>
+      /* ===== Reset & Base ===== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* ===== Brand Tokens ===== */
+      :root {
+        --burgundy: #800020;
+        --burgundy-dark: #5c0016;
+        --gold: #d4af37;
+        --gold-dark: #a88a1e;
+        --white: #ffffff;
+        --off-white: #faf8f5;
+        --text-dark: #1a1a1a;
+        --text-mid: #3d3d3d;
+        --error-red: #b91c1c;
+        --border-neutral: #6b6b6b;
+        --focus-outline: #005fcc;
+        --radius: 6px;
+      }
+
+      /* ===== Layout ===== */
+      body {
+        font-family: Georgia, "Times New Roman", serif;
+        background-color: var(--burgundy);
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ===== Header ===== */
+      header {
+        background-color: var(--burgundy-dark);
+        color: var(--white);
+        text-align: center;
+        padding: 2rem 1rem;
+        border-bottom: 4px solid var(--gold);
+      }
+
+      header h1 {
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      header p {
+        margin-top: 0.4rem;
+        font-size: 1rem;
+        color: var(--white);
+        opacity: 0.9;
+      }
+
+      /* ===== Main Content ===== */
+      main {
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 1rem 3rem;
+      }
+
+      /* ===== Card ===== */
+      .booking-card {
+        background-color: var(--off-white);
+        border-radius: var(--radius);
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        max-width: 560px;
+        padding: 2.5rem 2rem;
+        border-top: 6px solid var(--gold);
+      }
+
+      .booking-card h2 {
+        font-size: 1.4rem;
+        color: var(--burgundy);
+        margin-bottom: 1.5rem;
+        text-align: center;
+        letter-spacing: 0.03em;
+      }
+
+      /* ===== Form Groups ===== */
+      .form-group {
+        margin-bottom: 1.4rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: var(--text-mid);
+        margin-bottom: 0.35rem;
+      }
+
+      label .required-mark {
+        color: var(--error-red);
+        margin-left: 0.15rem;
+      }
+
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 2px solid var(--border-neutral);
+        border-radius: var(--radius);
+        font-size: 1rem;
+        font-family: inherit;
+        color: var(--text-dark);
+        background-color: var(--white);
+        transition: border-color 0.15s;
+        appearance: auto;
+      }
+
+      input[type="number"]:hover,
+      input[type="date"]:hover,
+      input[type="time"]:hover,
+      select:hover {
+        border-color: var(--burgundy);
+      }
+
+      /* ===== Focus Indicators (WCAG 2.4.7 / 2.4.11) ===== */
+      input:focus-visible,
+      select:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--focus-outline);
+        outline-offset: 2px;
+        border-color: var(--focus-outline);
+      }
+
+      /* ===== Field Errors ===== */
+      .field-error {
+        display: none;
+        margin-top: 0.35rem;
+        font-size: 0.85rem;
+        color: var(--error-red);
+        font-weight: bold;
+      }
+
+      .field-error.visible {
+        display: block;
+      }
+
+      input[aria-invalid="true"],
+      select[aria-invalid="true"] {
+        border-color: var(--error-red);
+      }
+
+      /* ===== Inline Date/Time Row ===== */
+      .date-time-row {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .date-time-row .form-group {
+        flex: 1;
+        margin-bottom: 0;
+      }
+
+      /* ===== Submit Button ===== */
+      .btn-submit {
+        display: block;
+        width: 100%;
+        padding: 0.85rem 1rem;
+        margin-top: 2rem;
+        background-color: var(--burgundy);
+        color: var(--white);
+        font-size: 1.05rem;
+        font-family: inherit;
+        font-weight: bold;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: 2px solid transparent;
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+
+      .btn-submit:hover {
+        background-color: var(--burgundy-dark);
+        border-color: var(--gold);
+      }
+
+      .btn-submit:active {
+        background-color: var(--burgundy-dark);
+      }
+
+      /* ===== Success Banner ===== */
+      #success-banner {
+        display: none;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border-radius: var(--radius);
+        background-color: #d1fae5;
+        border: 2px solid #059669;
+        color: #065f46;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      #success-banner.visible {
+        display: block;
+      }
+
+      /* ===== Footer ===== */
+      footer {
+        background-color: var(--burgundy-dark);
+        color: var(--white);
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.8rem;
+        border-top: 3px solid var(--gold);
+        opacity: 0.85;
+      }
+
+      /* ===== Responsive ===== */
+      @media (max-width: 480px) {
+        .date-time-row {
+          flex-direction: column;
+          gap: 0;
+        }
+
+        .date-time-row .form-group {
+          margin-bottom: 1.4rem;
+        }
+
+        .booking-card {
+          padding: 1.8rem 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>The Grand Table</h1>
+      <p>Reserve your dining experience</p>
+    </header>
+
+    <main>
+      <section class="booking-card" aria-labelledby="booking-heading">
+        <h2 id="booking-heading">Book a Table</h2>
+
+        <!-- Live region for form-level alerts -->
+        <div id="form-alert" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+        <form id="booking-form" novalidate>
+          <!-- Number of Guests -->
+          <div class="form-group">
+            <label for="guests">
+              Number of Guests<span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="number"
+              id="guests"
+              name="guests"
+              min="1"
+              max="20"
+              placeholder="e.g. 2"
+              required
+              aria-required="true"
+              aria-describedby="guests-error"
+            />
+            <span id="guests-error" class="field-error" role="alert">
+              Please enter a valid number of guests (minimum 1).
+            </span>
+          </div>
+
+          <!-- Date & Time (side-by-side on wider screens) -->
+          <div class="date-time-row">
+            <div class="form-group">
+              <label for="reservation-date">
+                Date<span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="reservation-date"
+                name="reservation-date"
+                required
+                aria-required="true"
+                aria-describedby="date-error"
+              />
+              <span id="date-error" class="field-error" role="alert">
+                Please select today or a future date.
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="reservation-time">
+                Time<span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="time"
+                id="reservation-time"
+                name="reservation-time"
+                min="11:00"
+                max="22:00"
+                required
+                aria-required="true"
+                aria-describedby="time-error"
+              />
+              <span id="time-error" class="field-error" role="alert">
+                Please select a time between 11:00 and 22:00.
+              </span>
+            </div>
+          </div>
+
+          <!-- Duration -->
+          <div class="form-group" style="margin-top: 1.4rem;">
+            <label for="duration">
+              Duration<span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="duration"
+              name="duration"
+              required
+              aria-required="true"
+              aria-describedby="duration-error"
+            >
+              <option value="">-- Select duration --</option>
+              <option value="60">1 hour</option>
+              <option value="90">1 hour 30 minutes</option>
+              <option value="120">2 hours</option>
+              <option value="150">2 hours 30 minutes</option>
+              <option value="180">3 hours</option>
+            </select>
+            <span id="duration-error" class="field-error" role="alert">
+              Please select a duration for your reservation.
+            </span>
+          </div>
+
+          <button type="submit" class="btn-submit">Reserve Now</button>
+        </form>
+
+        <!-- Success message (shown after valid submission) -->
+        <div id="success-banner" role="status" aria-live="polite">
+          Your reservation request has been received. We look forward to welcoming you!
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 The Grand Table. All rights reserved.</p>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var form = document.getElementById("booking-form");
+        var formAlert = document.getElementById("form-alert");
+        var successBanner = document.getElementById("success-banner");
+
+        /* ── helpers ── */
+        function showError(inputEl, errorEl) {
+          inputEl.setAttribute("aria-invalid", "true");
+          errorEl.classList.add("visible");
+        }
+
+        function clearError(inputEl, errorEl) {
+          inputEl.removeAttribute("aria-invalid");
+          errorEl.classList.remove("visible");
+        }
+
+        function getTodayString() {
+          return new Date().toISOString().split("T")[0];
+        }
+
+        /* Set the minimum selectable date to today */
+        var dateInput = document.getElementById("reservation-date");
+        dateInput.setAttribute("min", getTodayString());
+
+        /* ── live, per-field validation on blur ── */
+        dateInput.addEventListener("blur", function () {
+          validateDate();
+        });
+
+        document.getElementById("guests").addEventListener("blur", function () {
+          validateGuests();
+        });
+
+        document.getElementById("reservation-time").addEventListener("blur", function () {
+          validateTime();
+        });
+
+        document.getElementById("duration").addEventListener("blur", function () {
+          validateDuration();
+        });
+
+        /* ── validators ── */
+        function validateGuests() {
+          var el = document.getElementById("guests");
+          var errEl = document.getElementById("guests-error");
+          var val = parseInt(el.value, 10);
+          if (!el.value || isNaN(val) || val < 1) {
+            showError(el, errEl);
+            return false;
+          }
+          clearError(el, errEl);
+          return true;
+        }
+
+        function validateDate() {
+          var el = dateInput;
+          var errEl = document.getElementById("date-error");
+          if (!el.value || el.value < getTodayString()) {
+            showError(el, errEl);
+            return false;
+          }
+          clearError(el, errEl);
+          return true;
+        }
+
+        function validateTime() {
+          var el = document.getElementById("reservation-time");
+          var errEl = document.getElementById("time-error");
+          if (!el.value) {
+            showError(el, errEl);
+            return false;
+          }
+          var parts = el.value.split(":").map(Number);
+          var minutes = parts[0] * 60 + (parts[1] || 0);
+          if (minutes < 660 || minutes > 1320) {
+            /* 11:00 = 660, 22:00 = 1320 */
+            showError(el, errEl);
+            return false;
+          }
+          clearError(el, errEl);
+          return true;
+        }
+
+        function validateDuration() {
+          var el = document.getElementById("duration");
+          var errEl = document.getElementById("duration-error");
+          if (!el.value) {
+            showError(el, errEl);
+            return false;
+          }
+          clearError(el, errEl);
+          return true;
+        }
+
+        /* ── submit handler ── */
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          var guestsOk = validateGuests();
+          var dateOk = validateDate();
+          var timeOk = validateTime();
+          var durationOk = validateDuration();
+          var ok = guestsOk && dateOk && timeOk && durationOk;
+
+          /* Clear previous form-level alert */
+          formAlert.textContent = "";
+
+          if (!ok) {
+            formAlert.textContent =
+              "Please correct the highlighted fields before continuing.";
+            /* Focus the first invalid field */
+            var firstInvalid = form.querySelector('[aria-invalid="true"]');
+            if (firstInvalid) {
+              firstInvalid.focus();
+            }
+            return;
+          }
+
+          /* Success path */
+          form.style.display = "none";
+          successBanner.classList.add("visible");
+          successBanner.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
